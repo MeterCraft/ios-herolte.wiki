@@ -79,7 +79,7 @@ leaves the phone in TWRP.
 
 ## First boot
 
-The first boot takes several minutes because `hero-run` rebuilds the
+The first boot takes several minutes for our test it took about 7–8 minutes, though it can vary because `hero-run` rebuilds the
 LaunchServices database. **Leave the phone alone.** A reboot during the rebuild
 restarts it. Wi-Fi joins the network from `network.txt` about a minute after
 the home screen.
