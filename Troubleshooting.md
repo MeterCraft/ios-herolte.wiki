@@ -71,6 +71,12 @@ sha256sum -c SHA256SUMS   # for the root parts
 A truncated download or a damaged SD card is the usual cause. Do not flash a
 ZIP whose gzip CRC fails.
 
+If the failure is `gzip: Unknown option t`, the ZIP was built with an old
+`twrp/update-binary.in`; TWRP's gzip is toybox and has no `-t`. Rebuild with
+the current builder. A `USERDATA readback mismatch` with a value that looks
+like a wrapped 32-bit number means the same: the old script did 25 GiB
+arithmetic in TWRP's 32-bit shell.
+
 ## The TWRP ZIP refuses because `/data` cannot be remounted read-only
 
 The ZIP is on internal storage and TWRP could not remount `/data` read-only.

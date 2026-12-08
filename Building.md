@@ -73,6 +73,26 @@ format to the phone over adb when you do not use the ZIP.
 Exit status 0 means every input and every written member passed. The builder
 is committed; the ZIP is not (it contains Apple-derived code).
 
+### TWRP environment (learned on the device)
+
+The phone-side script uses only what TWRP itself ships, and two of its tools
+have traps that a PC test does not show:
+
+- `/sbin/sh` does **32-bit** `$(( ))` arithmetic. A 25 GiB size wraps modulo
+  2^32, so the script works in 512-byte sectors (`blockdev --getsz`) and
+  derives the MiB/block constants with `awk`.
+- `gzip` is toybox and has **no `-t`**; the CRC pre-check is
+  `gzip -dc >/dev/null`.
+- `unzip` is Info-ZIP and reads the ZIP64 end-of-central-directory record
+  the 5.83 GiB archive needs (tested with a 65,546-entry archive).
+
+The script was run end to end on the phone (TWRP 3.7.0_9-1) against `/tmp`
+files, and the drop package it produces was written to the real drop zone and
+verified with SHA-256. The complete root/BOOT flash still requires an external
+SD card: the 5.83 GiB ZIP does not fit in the phone's RAM, `/cache` or a
+missing external card, and USERDATA holds the iOS image (so `/data` is not
+mountable).
+
 ## Media pack
 
 ```sh
