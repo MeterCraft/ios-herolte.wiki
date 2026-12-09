@@ -74,6 +74,26 @@ Open `audio.html` for sound. It has one player, starts with the uncompressed
 A silent WAV means the audio device/HAL; a WAV that plays but AAC does not
 means the decoder or the file.
 
+### If the player says error 4
+
+On 2026-12-09 all three formats fetched with `206` and the right MIME type, and
+`canPlayType` said `maybe`, but the player returned
+`error 4: MEDIA_ERR_SRC_NOT_SUPPORTED` even for PCM WAV. The ring showed why:
+`mediaserverd` creates a 1024x768 `'420f'` surface for the media element, then
+crashes at `pc 0x0` after four `no EAGLContext given` lines. The `<audio>`
+element, not the file or the server, kills the media server.
+
+The page therefore has a second path under **WebAudio (no media element)**:
+it fetches the file, decodes it with `decodeAudioData`, and plays it through
+an `AudioBufferSourceNode`; the **440 Hz tone** button tests the output device
+with no file at all. Neither path asks for the media element's video surface.
+If WebAudio plays, use it; if the tone is silent too, the audio output itself
+is down on that boot.
+
+After heavy Safari use the WebKit processes can be killed with SIGKILL
+(jetsam); then no page loads even though Wi-Fi is up. Restart through TWRP
+(Reboot → System), not from iOS.
+
 ## Diagnostics on the phone
 
 Open `diag.html` and tap **Run**. It reports:
@@ -83,7 +103,12 @@ Open `diag.html` and tap **Run**. It reports:
 - `Range: bytes=0-1` for a thumbnail, the full JPEG, the WAV, the AAC and the
   MP3, with the status, `Content-Range` and `Content-Type`,
 - a thumbnail and full-size decode test,
-- `canPlayType` for `audio/mp4`, `audio/mpeg`, `audio/wav`, `audio/x-wav`.
+- `canPlayType` for `audio/mp4`, `audio/mpeg`, `audio/wav`, `audio/x-wav`,
+- whether Safari can reach the on-device installer on
+  `http://127.0.0.1:8081/health` (no-cors, 5 s timeout). The installer logs
+  every request, so a success here plus a new `GET /health` line in
+  `installer.log` proves that loopback works; a failure means the browser
+  never sent the request.
 
 That page distinguishes a server/Range problem from a decode or audio-server
 problem without a PC. Photograph or transcribe its output when reporting a

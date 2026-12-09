@@ -22,6 +22,12 @@ Safari on the phone**, with no PC, no AltStore and no external tools.
 `/apps` lists what this tool installed; `/log` shows the daemon log
 (`/private/var/herolte/installer.log`).
 
+**Verified on 2026-12-09:** with the supervised build (drop package
+1796822694) the daemon logged `started (pid 87, uid 0, ...)` once, then
+`GET /health`, `GET /`, `GET /apps` and Safari's icon requests. The page
+loaded and served; the earlier "does not open" was the client side, not the
+daemon.
+
 ## Accepted apps
 
 - Plain **arm64** only. The Exynos 8890 has no pointer authentication, so
@@ -37,11 +43,23 @@ for its `.herolte-app` marker), so it cannot overwrite Apple's system apps.
 ## If `127.0.0.1:8081` does not open
 
 The daemon runs only while iOS is up, and it is started by `hero-autorun` at
-boot. A refused connection means it did not start or exited; it is not a
-network problem, because the address is loopback.
+boot. Do not assume a refused page means it died: TWRP evidence from the
+2026-12-08 boot (collected 2026-12-09) shows `installer.log` ending in five
+`ready at http://127.0.0.1:8081/` lines with **no** request line and no crash
+report. The daemon listened; Safari never connected. The device had no HTTP
+proxy. So the two remaining cases are a mistyped address and Safari not being
+able to reach loopback.
+
+Open `media/diag.html` on the phone and tap **Run** (see the *Test Media*
+page). Its last check fetches `http://127.0.0.1:8081/health`; a success proves
+loopback works and points at the address entry, a failure means the request
+never leaves the browser. The installer logs every request, so a success also
+adds `installer: GET /health` to `installer.log`.
 
 As of 2026-12-09 every startup message is mirrored to `/dev/console`, which is
-the persistent kernel ring. From TWRP:
+the persistent kernel ring, and `hero-autorun` supervises the daemon: it
+restarts it after a crash and logs the exit status or terminating signal.
+From TWRP:
 
 ```sh
 python3 tools/herolte-collect-twrp.py
