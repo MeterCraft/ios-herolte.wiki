@@ -77,9 +77,11 @@ On 2026-12-09 the same device, with drop package 1796822694, verified:
   loaded. Restart through TWRP, not from iOS.
 
 Still not device-verified: the WebAudio path and 440 Hz tone in `audio.html`,
-the in-page 700 px photo viewer, iSH, Safari performance and the full 5.83 GiB
-ZIP flash (needs an external SD card or USB OTG). The lock screen sometimes
-hangs and a boot takes about 3 minutes; that is a separate, open problem.
+the in-page 700 px photo viewer, Safari performance and the full 5.83 GiB ZIP
+flash (needs an external SD card or USB OTG). iSH does launch on 2026-12-09
+(`exec iSH`, pid 478, no `EXIT iSH` and no crash report), but interactive use
+was not checked. The lock screen sometimes hangs and a boot takes about
+3 minutes; that is a separate, open problem.
 
 The installer's link-time `libz.1.dylib` was checked: it is not a file in the
 staged root, but it is present in the iPhone X dyld shared cache. It is not
