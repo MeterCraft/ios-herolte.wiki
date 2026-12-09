@@ -36,9 +36,10 @@ Control Center blur. The port is usable day to day apart from the gaps in
   and openSUSE.
 - A one-flash, self-verifying TWRP ZIP (`tools/build-twrp-zip.py`).
 - An on-device IPA installer reachable at `http://127.0.0.1:8081/`.
-- Test media that actually plays in Safari: 48 kHz AAC-LC with `+faststart`,
-  MP3 and PCM WAV fallbacks, baseline JPEGs with thumbnails, and a server that
-  answers HTTP `Range`.
+- Test media for Safari: 48 kHz AAC-LC with `+faststart`, MP3 and PCM WAV
+  fallbacks, baseline JPEGs with thumbnails, a Range-capable server, and a
+  phone-side diagnostics page. The gallery and the audio player are separate
+  pages so a crashing `mediaserverd` cannot take the photos down.
 - Measured boot logs and evidence in `HEROLTE_PROGRESS.md`.
 
 ## Start iOS from TWRP
@@ -46,8 +47,27 @@ Control Center blur. The port is usable day to day apart from the gaps in
 Always start iOS with **TWRP → Reboot → System**. Rebooting from inside iOS
 can leave the touch panel unpowered.
 
+## Credits
+
+Maintained by [MeterCraft](https://github.com/MeterCraft): the Linux build
+path and packaging, the one-flash TWRP ZIP with its phone-side verifier, the
+on-device IPA installer, the test-media server and the re-encoded media, and
+this wiki. The port builds on
+[wardevsa/ios-a5xelte](https://github.com/wardevsa/ios-a5xelte) and on Apple's
+open-source releases; see the repository's `README.md` for the full list.
+
 ## Status
 
-Device work is from the 2026-12-07 Linux build and the earlier iSH/media
-session. The 2026-12-08 media, installer and TWRP ZIP changes were validated on
-the PC only; the phone was not reachable that day.
+The device booted the 2026-12-07 Linux-built root to the home screen and again
+on 2026-12-08 with the drop package that contains the installer. That boot
+showed the remaining problems: `http://127.0.0.1:8081/` did not answer, the
+combined media page displayed thumbnails but played no audio, and opening a
+photo failed.
+
+The 2026-12-09 changes address exactly those paths: the gallery no longer
+creates an `<audio>` element and opens photos in place with the 700 px image,
+audio moved to its own page with explicit error codes, `diag.html` reports the
+failing layer on the phone, and the installer now writes its startup
+diagnostics to the kernel ring (the wrapper used to send them to `/dev/null`).
+They were validated on the PC only and are **not yet device-verified**; see
+[Limitations](Limitations).

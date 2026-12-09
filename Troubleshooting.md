@@ -32,21 +32,29 @@ the rebuild restarts it.
   `HEROLTE DROP`, `hero-run: app`, `LSRegisterURL` and
   `registerApplication`.
 
-## Audio shows "error" in Safari
+## Audio shows "error" in Safari, or the page is silent
 
+- Open `audio.html`, not the photo page: the gallery deliberately contains no
+  `<audio>` element, because `mediaserverd` crashes on this port and could take
+  the page down with it.
 - Use `tools/serve-test-media.sh`, not `python3 -m http.server`. iOS Safari
   needs `206 Partial Content`; the stock Python server only sends `200`.
 - Check the response with `curl` as shown in [Test Media](Test-Media).
 - Try `00-speaker-test.wav` first. If it plays, the audio device is fine and
   the problem is the AAC/MP3 file or decoder. If it is silent too, the audio
-  plug-in did not load.
+  plug-in did not load; `audio.html` shows the `MediaError.code` and
+  `diag.html` shows `canPlayType` for each format.
 - The tracks are 48 kHz because `HakiosAudio` advertises that rate; a 44.1 kHz
   file is not invalid, but it adds a resampling step.
 
 ## Opening a photo crashes Safari
 
 - The shipped photos are baseline JPEGs. Do not replace them with progressive
-  JPEGs; open the gallery (`index.html` / `viewer.html`), not the raw `.jpg`.
+  JPEGs; open the gallery (`index.html`), not the raw `.jpg`.
+- The gallery now opens a photo in an in-page overlay with the 700 px
+  thumbnail; it does not navigate and does not decode 1400 px unless you ask
+  for "full size". If even that fails, run `diag.html` and report which of the
+  two decode tests fails.
 - Keep the long side at 1400 px or less and use the 700 px thumbnails for the
   grid. Very large images stress the CPU decoder and the GPU path.
 
@@ -95,6 +103,10 @@ models are different hardware and untested.
   (the ZIP builder prints `installer: yes`).
 - Open `http://127.0.0.1:8081/` on the phone itself, not from the PC: the
   daemon deliberately binds loopback only.
+- From TWRP, run `tools/herolte-collect-twrp.py` and read the ring for
+  `hero-autorun:` / `hero-installer:` lines. Since 2026-12-09 the installer's
+  stdout/stderr (including dyld errors) goes to `/dev/console` instead of
+  `/dev/null`.
 - Read `/private/var/herolte/installer.log`; the page `/log` shows it too.
 
 ## Wi-Fi does not join

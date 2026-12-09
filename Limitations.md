@@ -49,20 +49,34 @@ recorded so that nobody "fixes" them by guessing.
 - ZIP64 is required because the archive is over 4 GiB. TWRP's `unzip` on the
   tested builds reads it; a very old recovery may not.
 
-## Verification status (2026-12-08)
+## Verification status (2026-12-09)
 
-The media fixes, installer source and TWRP ZIP builder were checked on the PC
-only (curl/HTTP status, ImageMagick/ffprobe properties, Python/ZIP readback).
-The phone was unreachable (no ping, lockdownd 62078 closed), so these are
-**not device-verified** yet:
+The phone booted the 2026-12-07 Linux-built root to the home screen and again
+on 2026-12-08 with the drop package that contains the installer. That boot
+showed, on the device:
 
-- audio playback after the 48 kHz / faststart change,
-- opening the re-encoded photos in Safari,
+- the combined media page loaded and displayed the thumbnails,
+- no track played,
+- tapping a photo did not open it,
+- `http://127.0.0.1:8081/` did not answer,
+- iSH still did not work.
+
+The 2026-12-09 changes were checked on the PC only (HTTP 200/206, JavaScript
+syntax, ImageMagick/ffprobe properties, Python/ZIP readback) and are **not
+device-verified** yet:
+
+- the split photo/audio pages, the in-page 700 px viewer and `diag.html`,
+- the installer's new console diagnostics (and whether the daemon starts),
+- audio playback in any format,
 - Safari performance,
-- the on-device installer,
-- flashing the generated ZIP.
+- flashing the generated ZIP on a device with an external SD card.
 
-The last device-confirmed state is the 2026-12-07 Linux-built root: iPhone X /
-iOS 16.7.16 / 32 GB, Wi-Fi, sound, GPU, iSH installed in `/Applications`
-(pending a clean extra boot for its icon). See
+The installer's link-time `libz.1.dylib` was checked: it is not a file in the
+staged root, but it is present in the iPhone X dyld shared cache, so it is not
+the suspected cause. The next boot's ring log and `installer.log` decide what
+is. `tools/herolte-collect-twrp.py` collects both from TWRP.
+
+The last device-confirmed working set is the 2026-12-07 Linux-built root:
+iPhone X / iOS 16.7.16 / 32 GB, Wi-Fi, sound, GPU, iSH installed in
+`/Applications` (its icon needed a clean extra boot). See
 [HEROLTE_PROGRESS.md](https://github.com/MeterCraft/ios-herolte/blob/herolte/HEROLTE_PROGRESS.md).
