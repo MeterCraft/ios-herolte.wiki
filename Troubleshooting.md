@@ -99,10 +99,21 @@ models are different hardware and untested.
 
 ## The installer page does not open
 
-- Check that the drop package included `hero-installer` and `hero-autorun`
-  (the ZIP builder prints `installer: yes`).
-- Open `http://127.0.0.1:8081/` on the phone itself, not from the PC: the
-  daemon deliberately binds loopback only.
+The installer is verified working on 2026-12-09 (the page, `/apps` and the
+icon requests are in `installer.log`). If it does not open now:
+
+- type the scheme: `http://127.0.0.1:8081/`, not `127.0.0.1:8081`; without it
+  Safari can turn the text into a search and never contacts the daemon;
+- open `diag.html` and tap **Run**; the last line probes
+  `127.0.0.1:8081/health`. `reached` means Safari can reach loopback, so the
+  fault is the address or the page, not the daemon;
+- if no web page loads at all, WebKit was probably SIGKILLed by jetsam
+  (28 such exits on 2026-12-09). Restart through TWRP; Wi-Fi being up does not
+  mean Safari is alive;
+- check that the drop package included `hero-installer` and `hero-autorun`
+  (the ZIP builder prints `installer: yes`);
+- the daemon deliberately binds loopback only, so use the phone itself, never
+  the PC.
 - From TWRP, run `tools/herolte-collect-twrp.py` and read the ring for
   `hero-autorun:` / `hero-installer:` lines. Since 2026-12-09 the installer's
   stdout/stderr (including dyld errors) goes to `/dev/console` instead of

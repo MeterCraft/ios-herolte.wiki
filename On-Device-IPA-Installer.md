@@ -108,8 +108,9 @@ drop package.
 - The daemon runs as root and is part of the drop package. If it cannot bind
   the port, the boot is unaffected; `hero-run` still runs, and the reason is
   in the ring.
-- The installer was silent on the 2026-12-08 boot; the diagnostics above exist
-  so the next boot says why instead of only that the page did not open.
+- The installer was silent on the 2026-12-08 boot. On 2026-12-09 it was
+  verified working (see above); the diagnostics stay because they turn any
+  future failure into a concrete line in the ring or in `installer.log`.
 - Installing an app that depends on a newer iOS, Metal or a missing framework
   can still fail at launch. The installer only checks what can be checked
   statically.

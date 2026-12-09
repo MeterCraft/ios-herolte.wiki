@@ -60,14 +60,19 @@ open-source releases; see the repository's `README.md` for the full list.
 
 The device booted the 2026-12-07 Linux-built root to the home screen and again
 on 2026-12-08 with the drop package that contains the installer. That boot
-showed the remaining problems: `http://127.0.0.1:8081/` did not answer, the
-combined media page displayed thumbnails but played no audio, and opening a
-photo failed.
+showed three problems: `http://127.0.0.1:8081/` did not answer, the combined
+media page played no audio, and opening a photo failed.
 
-The 2026-12-09 changes address exactly those paths: the gallery no longer
-creates an `<audio>` element and opens photos in place with the 700 px image,
-audio moved to its own page with explicit error codes, `diag.html` reports the
-failing layer on the phone, and the installer now writes its startup
-diagnostics to the kernel ring (the wrapper used to send them to `/dev/null`).
-They were validated on the PC only and are **not yet device-verified**; see
-[Limitations](Limitations).
+On 2026-12-09 the **installer was verified working**: the loopback probe in
+`diag.html` returned `reached`, and `installer.log` records `GET /health`,
+`GET /`, `GET /apps` and Safari's icon requests. The supervisor started the
+daemon once (`pid 87`, start 1/20). The 2026-12-08 failure was client-side.
+
+Media is still open. The files are fetched with `206` and the right MIME type,
+and `canPlayType` says `maybe`, but the `<audio>` element kills
+`mediaserverd` (crash at `pc 0x0` after a 1024x768 `'420f'` surface and four
+`no EAGLContext given` lines). `audio.html` now also has a **WebAudio** path and
+a 440 Hz tone that avoid that surface; neither has been run on the device yet.
+The in-page 700 px photo viewer is also not re-verified. After heavy Safari use
+WebKit's processes can be SIGKILLed by jetsam, after which no page loads even
+though Wi-Fi is up; restart through TWRP. See [Limitations](Limitations).

@@ -61,20 +61,30 @@ showed, on the device:
 - `http://127.0.0.1:8081/` did not answer,
 - iSH still did not work.
 
-The 2026-12-09 changes were checked on the PC only (HTTP 200/206, JavaScript
-syntax, ImageMagick/ffprobe properties, Python/ZIP readback) and are **not
-device-verified** yet:
+On 2026-12-09 the same device, with drop package 1796822694, verified:
 
-- the split photo/audio pages, the in-page 700 px viewer and `diag.html`,
-- the installer's new console diagnostics (and whether the daemon starts),
-- audio playback in any format,
-- Safari performance,
-- flashing the generated ZIP on a device with an external SD card.
+- **the installer works**: `diag.html`'s loopback probe returned `reached`,
+  and `installer.log` records `GET /health`, `GET /`, `GET /apps` and Safari's
+  icon requests. The supervisor started the daemon once (`pid 87`, start
+  1/20), so the 2026-12-08 "does not answer" was client-side;
+- **media elements do not work**: the files are fetched with `206` and the
+  right MIME type, `canPlayType` says `maybe`, but the player returns
+  `MEDIA_ERR_SRC_NOT_SUPPORTED`. The ring shows 107 `mediaserverd` crashes at
+  `pc 0x0`, each after a 1024x768 `'420f'` surface and four
+  `no EAGLContext given` lines;
+- **Safari can lose networking**: 28 WebKit WebContent/GPU children exited
+  with `xstat 0x9` (SIGKILL, jetsam). The phone still pinged, but no page
+  loaded. Restart through TWRP, not from iOS.
+
+Still not device-verified: the WebAudio path and 440 Hz tone in `audio.html`,
+the in-page 700 px photo viewer, iSH, Safari performance and the full 5.83 GiB
+ZIP flash (needs an external SD card or USB OTG). The lock screen sometimes
+hangs and a boot takes about 3 minutes; that is a separate, open problem.
 
 The installer's link-time `libz.1.dylib` was checked: it is not a file in the
-staged root, but it is present in the iPhone X dyld shared cache, so it is not
-the suspected cause. The next boot's ring log and `installer.log` decide what
-is. `tools/herolte-collect-twrp.py` collects both from TWRP.
+staged root, but it is present in the iPhone X dyld shared cache. It is not
+the cause. `tools/herolte-collect-twrp.py` collects the ring, `installer.log`,
+crash reports and drop hashes from TWRP read-only.
 
 The last device-confirmed working set is the 2026-12-07 Linux-built root:
 iPhone X / iOS 16.7.16 / 32 GB, Wi-Fi, sound, GPU, iSH installed in
